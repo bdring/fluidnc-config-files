@@ -1,0 +1,104 @@
+board: Lunyee LY-4X6.0-V2.1
+name: Lunyee 4040 Nova XYZ Laser
+meta: |-
+  Same machine as "Lunyee 4040 Nova XYZ Relay", but for a laser module on the
+  board's laser connector (PWM gpio.4, 10 kHz, S0-S1000). Laser mode is implicit.
+  The spindle relay is NOT configured here, so the router cannot start while lasering.
+  Switch configs with $Config/Filename=<file> followed by $Bye.
+
+stepping:
+  engine: RMT
+  idle_ms: 255          # motors stay powered (hold position)
+  pulse_us: 5           # stock fw used 10 us, but 10 us caps at ~45k steps/s; 4000 mm/min x 800 steps/mm needs 53k
+  dir_delay_us: 2
+  disable_delay_us: 0
+
+axes:
+  shared_stepper_disable_pin: gpio.13   # HIGH = drivers disabled
+
+  x:
+    steps_per_mm: 800
+    max_rate_mm_per_min: 4000
+    acceleration_mm_per_sec2: 50
+    max_travel_mm: 400
+    soft_limits: true
+    homing:
+      cycle: 2
+      positive_direction: false
+      mpos_mm: 0
+      seek_mm_per_min: 1000
+      feed_mm_per_min: 50
+      settle_ms: 250
+    motor0:
+      limit_all_pin: gpio.34:low
+      hard_limits: true
+      pulloff_mm: 2
+      standard_stepper:
+        step_pin: gpio.33
+        direction_pin: gpio.32:low
+        disable_pin: NO_PIN
+
+  y:
+    steps_per_mm: 800
+    max_rate_mm_per_min: 4000
+    acceleration_mm_per_sec2: 50
+    max_travel_mm: 400
+    soft_limits: true
+    homing:
+      cycle: 2
+      positive_direction: false
+      mpos_mm: 0
+      seek_mm_per_min: 1000
+      feed_mm_per_min: 50
+      settle_ms: 250
+    motor0:
+      limit_all_pin: gpio.39:low
+      hard_limits: true
+      pulloff_mm: 2
+      standard_stepper:
+        step_pin: gpio.26
+        direction_pin: gpio.25
+        disable_pin: NO_PIN
+
+  z:
+    steps_per_mm: 800
+    max_rate_mm_per_min: 800
+    acceleration_mm_per_sec2: 50
+    max_travel_mm: 130
+    soft_limits: true
+    homing:
+      cycle: 1
+      positive_direction: true
+      mpos_mm: 0
+      seek_mm_per_min: 600
+      feed_mm_per_min: 50
+      settle_ms: 250
+    motor0:
+      limit_all_pin: gpio.36:low
+      hard_limits: true
+      pulloff_mm: 2
+      standard_stepper:
+        step_pin: gpio.14
+        direction_pin: gpio.27:low
+        disable_pin: NO_PIN
+
+start:
+  must_home: true       # no motion until homed
+
+probe:
+  pin: gpio.35:low
+  check_mode_start: true
+
+Laser:
+  pwm_hz: 10000
+  output_pin: gpio.4    # board laser connector (stock fw: laser PWM on GPIO4, 10 kHz)
+  enable_pin: NO_PIN
+  disable_with_s0: false
+  s0_with_disable: true
+  tool_num: 0
+  speed_map: 0=0.000% 1000=100.000%
+
+# The spindle relay (gpio.2) is intentionally not configured in this file.
+
+control:
+  feed_hold_pin: gpio.22:low:pu   # on-board button labelled "Macro" -> feed hold (resume with cycle start)

@@ -1,0 +1,106 @@
+board: Lunyee LY-4X6.0-V2.1
+name: Lunyee 4040 Nova XYZ Relay
+meta: |-
+  Lunyee 4040 Nova CNC router, stock ESP32 controller board LY-4X6.0-V2.1
+  (stock firmware: Grbl_ESP32 "1.1f (20231030)", machine "XBoard E1.0").
+  XYZ, one limit input per axis (both switches of an axis are wired in parallel).
+  Homing: Z up first, then X and Y to their minimum. MPos 0,0,0 at home.
+  Spindle: router (700 W on the tested machine) switched by the on-board relay on gpio.2.
+  "Macro" button on the board = feed hold. Probe on gpio.35.
+  Pins read from the stock firmware; tested on one machine (Dec 2026).
+
+stepping:
+  engine: RMT
+  idle_ms: 255          # motors stay powered (hold position)
+  pulse_us: 5           # stock fw used 10 us, but 10 us caps at ~45k steps/s; 4000 mm/min x 800 steps/mm needs 53k
+  dir_delay_us: 2
+  disable_delay_us: 0
+
+axes:
+  shared_stepper_disable_pin: gpio.13   # HIGH = drivers disabled
+
+  x:
+    steps_per_mm: 800
+    max_rate_mm_per_min: 4000
+    acceleration_mm_per_sec2: 50
+    max_travel_mm: 400
+    soft_limits: true
+    homing:
+      cycle: 2
+      positive_direction: false
+      mpos_mm: 0
+      seek_mm_per_min: 1000
+      feed_mm_per_min: 50
+      settle_ms: 250
+    motor0:
+      limit_all_pin: gpio.34:low
+      hard_limits: true
+      pulloff_mm: 2
+      standard_stepper:
+        step_pin: gpio.33
+        direction_pin: gpio.32:low
+        disable_pin: NO_PIN
+
+  y:
+    steps_per_mm: 800
+    max_rate_mm_per_min: 4000
+    acceleration_mm_per_sec2: 50
+    max_travel_mm: 400
+    soft_limits: true
+    homing:
+      cycle: 2
+      positive_direction: false
+      mpos_mm: 0
+      seek_mm_per_min: 1000
+      feed_mm_per_min: 50
+      settle_ms: 250
+    motor0:
+      limit_all_pin: gpio.39:low
+      hard_limits: true
+      pulloff_mm: 2
+      standard_stepper:
+        step_pin: gpio.26
+        direction_pin: gpio.25
+        disable_pin: NO_PIN
+
+  z:
+    steps_per_mm: 800
+    max_rate_mm_per_min: 800
+    acceleration_mm_per_sec2: 50
+    max_travel_mm: 130
+    soft_limits: true
+    homing:
+      cycle: 1
+      positive_direction: true
+      mpos_mm: 0
+      seek_mm_per_min: 600
+      feed_mm_per_min: 50
+      settle_ms: 250
+    motor0:
+      limit_all_pin: gpio.36:low
+      hard_limits: true
+      pulloff_mm: 2
+      standard_stepper:
+        step_pin: gpio.14
+        direction_pin: gpio.27:low
+        disable_pin: NO_PIN
+
+start:
+  must_home: true       # no motion until homed
+
+probe:
+  pin: gpio.35:low
+  check_mode_start: true
+
+relay:
+  output_pin: gpio.2    # spindle on/off relay
+  direction_pin: NO_PIN
+  enable_pin: NO_PIN
+  disable_with_s0: false
+  s0_with_disable: true
+  spinup_ms: 3000
+  spindown_ms: 3000
+  tool_num: 0
+
+control:
+  feed_hold_pin: gpio.22:low:pu   # on-board button labelled "Macro" -> feed hold (resume with cycle start)
